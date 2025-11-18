@@ -1,79 +1,127 @@
-import Link from "next/link";
+'use client';
+
+import clsx from "clsx";
+import { useState } from "react";
+import type { WorkflowDetail } from "@/lib/api";
 import WorkflowForm from "@/components/workflow-form";
 import WorkflowTable from "@/components/workflow-table";
 
 export default function HomePage() {
+  const [activeWorkflowId, setActiveWorkflowId] = useState<string | null>(null);
+  const [manualExpand, setManualExpand] = useState(false);
+  const [clearSignal, setClearSignal] = useState(0);
+
+  const isFormCompact = Boolean(activeWorkflowId) && !manualExpand;
+
+  const handleWorkflowIdle = (workflow?: WorkflowDetail | null) => {
+    if (!workflow) return;
+    if (workflow.id === activeWorkflowId) {
+      if (workflow.status === "succeeded") {
+        setClearSignal((prev) => prev + 1);
+      }
+      setActiveWorkflowId(null);
+      setManualExpand(false);
+    }
+  };
+
   return (
-    <main className="mx-auto max-w-6xl space-y-10 px-4 py-10">
-      <section className="rounded-3xl bg-gradient-to-br from-primary-600 via-primary-500 to-primary-700 p-10 text-white shadow-xl">
-        <p className="text-sm uppercase tracking-[0.3em] text-white/70">
-          Water Quality Risk Control Engineering
-        </p>
-        <h1 className="mt-4 text-3xl font-semibold leading-tight lg:text-4xl">
-          水清洁多智能体工作台
-        </h1>
-        <p className="mt-4 max-w-3xl text-base text-white/80">
-          调用 Qwen + CrewAI 专家团队，协同完成水质分析、材料设计、生物药剂筛选、
-          机理挖掘与运行优化。用浏览器即可提交需求、跟踪进度、汇总决策。
-        </p>
-        <div className="mt-6 flex flex-wrap gap-4 text-sm text-white/80">
-          {["水质分析", "需求调度", "生物处理", "材料设计", "机理挖掘", "运行建议"].map(
-            (label) => (
-              <span
-                key={label}
-                className="rounded-full border border-white/30 px-4 py-1"
-              >
-                {label}
-              </span>
-            )
-          )}
+    <main className="min-h-screen bg-[#02030c] text-white">
+      <div className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(39,97,255,0.25),_transparent_55%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,_rgba(12,238,255,0.18),_transparent_60%)]" />
         </div>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <WorkflowForm />
-        <WorkflowTable />
-      </section>
-
-      <section className="rounded-3xl border border-slate-200 bg-white/80 p-8 shadow-sm">
-        <h2 className="text-2xl font-semibold text-slate-900">使用说明</h2>
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              title: "准备环境",
-              content:
-                "确保 .env 中配置 Qwen、Materials Project、EAS 等密钥，供生物药剂与材料筛选使用。"
-            },
-            {
-              title: "启动 WebAPI",
-              content:
-                "在 webapi 目录运行 uvicorn app.main:app --reload --port 8000，提供多智能体调度接口。"
-            },
-            {
-              title: "运行前端",
-              content:
-                "在 frontend 安装依赖后执行 npm run dev，并访问 http://localhost:3000。"
-            }
-          ].map((item) => (
-            <div key={item.title} className="rounded-2xl bg-slate-50 p-4">
-              <h3 className="text-base font-semibold text-slate-900">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm text-slate-500">{item.content}</p>
+        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-12 px-6 py-14 lg:px-10">
+          <section className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+            <div className="space-y-6">
+              <p className="text-sm uppercase tracking-[0.45em] text-white/60">
+                Water Quality Risk Control Engineering
+              </p>
+              <h1 className="text-4xl font-semibold leading-tight lg:text-5xl space-y-2">
+                <span className="block">水清洁多智能体工作台</span>
+                <span className="block">AI赋能水质风险控制</span>
+              </h1>
+              <p className="text-base text-white/70 lg:text-lg">
+                基于Qwen + CrewAI 的水清洁催化多智能体系统，协同完成需求调度、材料设计、材料评价、机理挖掘与运行优化。用户友好，操作便捷，环境功能材料设计平台。
+              </p>
+              <div className="flex flex-wrap gap-3 text-[13px] uppercase tracking-widest text-white/60">
+                {["水质分析", "需求调度", "专家评价", "材料设计", "机理挖掘", "运行优化"].map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-white/20 px-4 py-1"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
             </div>
-          ))}
+
+            <div className="relative mx-auto w-full max-w-sm">
+              <div className="pointer-events-none absolute inset-0 scale-110 bg-[radial-gradient(circle,_rgba(108,144,255,0.35),_transparent_60%)] blur-3xl" />
+              <div className="relative overflow-hidden rounded-[48px] border border-white/20 bg-gradient-to-br from-[#0f1633] via-[#090d1e] to-[#05060c] p-8 text-white shadow-[0_35px_80px_rgba(3,5,20,0.65)]">
+                <div className="flex items-center justify-between text-xs text-white/50">
+                  <span>AGENT SYNC</span>
+                  <span>AGENT CONDITION</span>
+                </div>
+                <div className="mt-6 space-y-4">
+                  {[
+                    { label: "ECOMATS", status: "已连接", indicator: "bg-emerald-300" },
+                    { label: "Flux channel #2", status: "未连接", indicator: "bg-rose-400" },
+                    { label: "Flux channel #3", status: "未连接", indicator: "bg-rose-400" }
+                  ].map((channel) => (
+                    <div
+                      key={channel.label}
+                      className="flex h-12 items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 text-sm text-white/70 backdrop-blur"
+                    >
+                      <span>{channel.label}</span>
+                      <span className="flex items-center gap-2 text-xs">
+                        <span className={clsx("h-2 w-2 rounded-full", channel.indicator)} />
+                        {channel.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-8 flex flex-col gap-3">
+                  <div className="text-xs uppercase tracking-[0.4em] text-white/40">
+                    WORKFLOW 追踪
+                  </div>
+                  <div className="relative h-24 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#6f6dff]/10 via-[#0f1c45] to-[#0b0c24] p-4">
+                    <div className="absolute -left-10 -top-6 h-20 w-20 rounded-full bg-[#6b8dff]/40 blur-2xl" />
+                    <div className="relative flex items-center justify-between text-xs text-white/70">
+                      <span>WORKFLOW CONDITION</span>
+                      <span className="flex items-center gap-2">
+                        <span className="h-2 w-2 animate-ping rounded-full bg-cyan-300" />
+                        运行中
+                      </span>
+                    </div>
+                    <div className="relative mt-4 h-1.5 rounded-full bg-white/10">
+                      <span className="absolute inset-y-0 left-0 block w-2/3 rounded-full bg-gradient-to-r from-[#7c6cff] to-[#16f1ff]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-8">
+            <WorkflowForm
+              isCompact={isFormCompact}
+              activeWorkflowId={activeWorkflowId}
+              onExpand={() => setManualExpand(true)}
+              onCollapse={() => setManualExpand(false)}
+              clearSignal={clearSignal}
+              onWorkflowLaunched={(workflow) => {
+                setActiveWorkflowId(workflow.id);
+                setManualExpand(false);
+              }}
+            />
+            <WorkflowTable
+              focusedWorkflowId={activeWorkflowId}
+              onWorkflowIdle={handleWorkflowIdle}
+            />
+          </section>
         </div>
-        <div className="mt-6 text-sm text-slate-500">
-          更多细节请参见{" "}
-          <Link
-            href="/workflows"
-            className="font-semibold text-primary-600 hover:underline"
-          >
-            任务列表
-          </Link>
-          。
-        </div>
-      </section>
+      </div>
     </main>
   );
 }
