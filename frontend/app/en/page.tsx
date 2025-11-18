@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from "next/link";
 import clsx from "clsx";
@@ -28,11 +28,11 @@ export default function HomePageEn() {
   return (
     <main className="min-h-screen bg-[#02030c] text-white">
       <div className="relative overflow-hidden">
-        <Link
-          href="/"
+                <Link
+          href="/zh"
           className="absolute right-6 top-6 z-30 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur hover:border-white/40 hover:bg-white/20"
         >
-          中
+          中文
         </Link>
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(39,97,255,0.25),_transparent_55%)]" />
@@ -45,16 +45,24 @@ export default function HomePageEn() {
                 Water Quality Risk Control Engineering
               </p>
               <h1 className="text-4xl font-semibold leading-tight lg:text-5xl space-y-2">
-                <span className="block">Multi-Agent Workspace for Clean Water</span>
-                <span className="block">AI-Powered Water Quality Risk Control</span>
+                <span className="block">ECOMATS Workspace</span>
+                <span className="block">Multi-Agent Materials Design</span>
               </h1>
               <p className="text-base text-white/70 lg:text-lg">
-                Powered by Qwen + CrewAI multimodal intelligence to acquire data, issue risk alerts,
-                plan mitigation strategies, orchestrate on-site actions, and optimize recommendations
-                with a user-friendly, data-driven decision platform.
+                Built with Qwen + CrewAi to form a multi-agent system featuring autonomous agent
+                scheduling, enabling requirements analysis, materials design, expert evaluation,
+                mechanism mining, materials synthesis, and recommendation optimization within a
+                user-friendly, data-driven agent workstation.
               </p>
               <div className="flex flex-wrap gap-3 text-[13px] uppercase tracking-widest text-white/60">
-                {["Monitoring", "Expert Review", "Emergency Response", "Field Orchestration", "Strategy Optimization"].map((item) => (
+                {[
+                  "Intelligent Scheduling",
+                  "Materials Design",
+                  "Materials Evaluation",
+                  "Mechanism Mining",
+                  "Synthesis Methods",
+                  "Recommendation Optimization"
+                ].map((item) => (
                   <span
                     key={item}
                     className="rounded-full border border-white/20 px-4 py-1"
@@ -133,3 +141,6 @@ export default function HomePageEn() {
     </main>
   );
 }
+
+
+
