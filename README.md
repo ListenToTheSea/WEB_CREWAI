@@ -141,6 +141,313 @@ The coordinator dynamically determines task execution order for more flexible ta
 - Technical Feasibility (10% weight)
 - Structural Rationality (20% weight)
 
+## Windows 环境配置与前后端启动（保姆级）
+
+本项目包含三部分：
+
+- 根目录 Python 多智能体核心：`src/`、`scripts/`
+- 后端 Web API：`webapi/`，基于 FastAPI，默认地址 `http://localhost:8000`
+- 前端页面：`frontend/`，基于 Next.js，默认地址 `http://localhost:3000`
+
+### 0. 准备软件
+
+请先在 Windows 10/11 上安装：
+
+- Python 3.10 或更高版本。安装时勾选 `Add python.exe to PATH`。
+- Node.js 18 或更高版本。推荐安装 LTS 版本。
+- Git（如果你需要拉取代码）。
+- Windows PowerShell。下面所有命令都按 PowerShell 写法提供。
+
+打开 PowerShell 后，先检查版本：
+
+```powershell
+python --version
+node --version
+npm --version
+```
+
+如果 `python` 命令不存在，可以尝试：
+
+```powershell
+py --version
+```
+
+### 1. 进入项目目录
+
+```powershell
+cd C:\Users\GuoJx\Documents\GitHub\ECOMATS\WEB_CREWAI
+```
+
+后续命令默认都从这个根目录开始执行。
+
+### 2. 配置后端和智能体环境变量
+
+根目录的 `.env` 是多智能体核心使用的环境变量文件。
+
+如果你还没有 `.env`，先复制示例文件：
+
+```powershell
+Copy-Item .env.example .env
+```
+
+用记事本打开 `.env`：
+
+```powershell
+notepad .env
+```
+
+至少需要填写下面几项：
+
+```env
+QWEN_API_BASE=https://dashscope.aliyuncs.com/compatible-mode/v1
+QWEN_API_KEY=你的通义千问API Key
+QWEN_MODEL_NAME=qwen3-30b-a3b-instruct-2507
+
+OPENAI_API_BASE=https://dashscope.aliyuncs.com/compatible-mode/v1
+OPENAI_API_KEY=你的通义千问API Key
+```
+
+说明：
+
+- `QWEN_API_KEY` 和 `OPENAI_API_KEY` 通常填写同一个 DashScope API Key。
+- `MATERIALS_PROJECT_API_KEY`、`PUBCHEM_API_KEY` 是可选项，没有也可以先启动项目，但相关数据库工具能力会受限。
+- `EAS_ENDPOINT`、`EAS_TOKEN`、`EAS_MODEL_NAME` 仅在你使用阿里云 EAS 自部署模型时才需要配置。
+
+`webapi/.env.webapi` 通常不需要新建。后端默认允许 `http://localhost:3000` 访问，并使用根目录 `outputs/` 保存工作流结果。只有需要改 API 前缀、CORS 或结果目录时，才复制并修改：
+
+```powershell
+Copy-Item webapi\.env.webapi.example webapi\.env.webapi
+notepad webapi\.env.webapi
+```
+
+如果自定义 `ECOMATS_WEBAPI_CORS_ORIGINS` 后启动报解析错误，可以先删除 `webapi/.env.webapi` 使用默认配置，或把 CORS 写成 JSON 数组格式：
+
+```env
+ECOMATS_WEBAPI_CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000"]
+```
+
+### 3. 安装后端依赖
+
+在项目根目录创建 Python 虚拟环境：
+
+```powershell
+python -m venv .venv
+```
+
+激活虚拟环境：
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+如果 PowerShell 提示“不允许运行脚本”，执行一次：
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+然后重新激活：
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+看到命令行前面出现 `(.venv)`，说明虚拟环境已经激活。
+
+升级 pip 并安装依赖：
+
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -e .\webapi
+```
+
+### 4. 启动后端 FastAPI 服务
+
+后端需要单独开一个 PowerShell 窗口，并保持窗口不要关闭。
+
+```powershell
+cd C:\Users\GuoJx\Documents\GitHub\ECOMATS\WEB_CREWAI
+.\.venv\Scripts\Activate.ps1
+cd webapi
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+启动成功后，浏览器访问：
+
+```text
+http://127.0.0.1:8000/health
+```
+
+如果返回：
+
+```json
+{"status":"ok"}
+```
+
+说明后端已经启动成功。
+
+### 5. 配置前端环境变量
+
+再打开一个新的 PowerShell 窗口，进入前端目录：
+
+```powershell
+cd C:\Users\GuoJx\Documents\GitHub\ECOMATS\WEB_CREWAI\frontend
+```
+
+如果还没有 `.env.local`，复制示例文件：
+
+```powershell
+Copy-Item .env.local.example .env.local
+```
+
+打开前端环境变量文件：
+
+```powershell
+notepad .env.local
+```
+
+确认内容是：
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+如果你的后端端口不是 `8000`，这里要改成对应端口，例如 `http://localhost:8001`。
+
+### 6. 安装前端依赖
+
+仍然在 `frontend` 目录执行：
+
+```powershell
+npm install
+```
+
+如果想严格按照 `package-lock.json` 安装，也可以使用：
+
+```powershell
+npm ci
+```
+
+二选一即可。第一次安装会比较慢。
+
+### 7. 启动前端页面
+
+前端也需要保持 PowerShell 窗口不要关闭：
+
+```powershell
+npm run dev
+```
+
+启动成功后，浏览器访问：
+
+```text
+http://localhost:3000
+```
+
+正常使用时需要同时保持两个窗口运行：
+
+- 后端窗口：`uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`
+- 前端窗口：`npm run dev`
+
+### 8. 完整启动顺序
+
+每次重新启动项目时，按这个顺序操作最稳：
+
+1. 打开 PowerShell 窗口 A，启动后端：
+
+   ```powershell
+   cd C:\Users\GuoJx\Documents\GitHub\ECOMATS\WEB_CREWAI
+   .\.venv\Scripts\Activate.ps1
+   cd webapi
+   uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+   ```
+
+2. 打开 PowerShell 窗口 B，启动前端：
+
+   ```powershell
+   cd C:\Users\GuoJx\Documents\GitHub\ECOMATS\WEB_CREWAI\frontend
+   npm run dev
+   ```
+
+3. 浏览器打开：
+
+   ```text
+   http://localhost:3000
+   ```
+
+4. 在页面提交任务后，结果文件会写入根目录的 `outputs/`。
+
+### 9. 常见问题
+
+**`python` 不是内部或外部命令**
+
+重新安装 Python，并勾选 `Add python.exe to PATH`。也可以把命令里的 `python` 换成 `py`。
+
+**无法激活虚拟环境，提示 running scripts is disabled**
+
+执行：
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+然后重新运行：
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**后端提示 `QWEN_API_KEY` 缺失或无效**
+
+检查根目录 `.env`，确认 `QWEN_API_KEY` 和 `OPENAI_API_KEY` 已填写真实 API Key。修改后需要重启后端。
+
+**前端页面打不开或请求失败**
+
+先确认后端健康检查能访问：
+
+```text
+http://127.0.0.1:8000/health
+```
+
+再确认 `frontend/.env.local` 里的地址是：
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+```
+
+修改 `.env.local` 后需要重启前端。
+
+**端口 8000 被占用**
+
+后端可以换端口：
+
+```powershell
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+```
+
+同时把 `frontend/.env.local` 改成：
+
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8001
+```
+
+然后重启前端。
+
+**端口 3000 被占用**
+
+Next.js 会提示是否改用其他端口。也可以手动指定：
+
+```powershell
+npm run dev -- -p 3001
+```
+
+然后访问：
+
+```text
+http://localhost:3001
+```
+
 ## Usage Instructions
 
 1. Copy `.env.example` file to `.env`:
